@@ -1,0 +1,28 @@
+{
+  "event": "filings.daily_batch",
+  "batch_date": "2026-12-11",
+  "count": 1,
+  "disclaimer": "Public-record B2B business filings only. FilingWire does not scrape, guess, or sell personal consumer data, SSNs, residential credit records, or unverified personal emails/phones. Buyers are solely responsible for TCPA, Do-Not-Call (DNC), CAN-SPAM, and state marketing compliance.",
+  "filings": [
+    {
+      "state": "TX",
+      "filing_kind": "sales_tax_permit",
+      "entity_id": "123",
+      "entity_name": "Café Olé LLC",
+      "dba_name": null,
+      "entity_type": "LLC",
+      "status": "Active",
+      "filing_date": "2026-12-01",
+      "first_sales_date": "2026-12-15",
+      "naics_code": "722511",
+      "naics_description": "Restaurants",
+      "street_address": "1 Main St",
+      "city": "Austin",
+      "postal_code": "78701",
+      "county": "Travis",
+      "registered_agent": null,
+      "source_agency": "Texas Comptroller",
+      "source_dataset": "https://data.texas.gov/dataset/Active-Sales-Tax-Permit-Holders/jrea-zgmq"
+    }
+  ]
+}

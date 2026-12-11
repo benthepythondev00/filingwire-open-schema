@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://filings.listingrail.com/schemas/us-business-filing-v1.json",
+  "title": "US Public-Record Business Filing & Sales-Tax Permit (v1)",
+  "description": "Open schema for normalized US Secretary of State formations, state sales-tax permits, and municipal business licenses. Strictly public-record B2B fields with zero personal consumer PII.",
+  "type": "object",
+  "required": ["state", "filing_kind", "entity_id", "entity_name", "entity_type", "status", "source_agency", "source_dataset"],
+  "properties": {
+    "state": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "filing_kind": { "type": "string", "enum": ["sales_tax_permit", "sos_entity", "business_license"] },
+    "entity_id": { "type": "string", "minLength": 1 },
+    "entity_name": { "type": "string", "minLength": 1 },
+    "dba_name": { "type": ["string", "null"] },
+    "entity_type": { "type": "string", "enum": ["LLC", "Corporation", "LP", "Nonprofit", "Sole Proprietorship", "Other"] },
+    "status": { "type": "string", "enum": ["Active", "Inactive", "Unknown"] },
+    "filing_date": { "type": ["string", "null"], "format": "date" },
+    "first_sales_date": { "type": ["string", "null"], "format": "date" },
+    "naics_code": { "type": ["string", "null"], "pattern": "^[0-9]{2,6}$" },
+    "naics_description": { "type": ["string", "null"] },
+    "street_address": { "type": ["string", "null"] },
+    "city": { "type": ["string", "null"] },
+    "postal_code": { "type": ["string", "null"] },
+    "county": { "type": ["string", "null"] },
+    "registered_agent": { "type": ["string", "null"] },
+    "source_agency": { "type": "string" },
+    "source_dataset": { "type": "string", "format": "uri" }
+  },
+  "additionalProperties": false
+}

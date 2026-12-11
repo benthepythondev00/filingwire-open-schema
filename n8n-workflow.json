@@ -1,0 +1,71 @@
+{
+  "name": "FilingWire Daily US Business Filings -> Clay & HubSpot",
+  "nodes": [
+    {
+      "name": "FilingWire Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "filingwire-daily",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "name": "Verify HMAC Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst secret = $env.FILINGWIRE_WEBHOOK_SECRET;\nif (!secret) throw new Error('FILINGWIRE_WEBHOOK_SECRET is not set');\nconst body = $input.first().json.body || {};\nconst headers = $input.first().json.headers || {};\nconst ts = String(headers['x-filingwire-timestamp'] || '');\nconst sig = String(headers['x-filingwire-signature'] || '');\n// Replay guard: FilingWire signs \"<timestamp>.<raw-body>\"; reject stale deliveries.\nconst tsNum = Number(ts);\nif (!Number.isFinite(tsNum) || Math.abs(Date.now() / 1000 - tsNum) > 300) {\n  throw new Error('Invalid FilingWire HMAC signature');\n}\n// Rebuild the exact bytes FilingWire signed: compact JSON, server key order,\n// non-ASCII escaped as \\uXXXX (Python json.dumps ensure_ascii behaviour).\nconst canonical = JSON.stringify({\n  event: body.event,\n  batch_date: body.batch_date,\n  count: body.count,\n  disclaimer: body.disclaimer,\n  filings: body.filings || [],\n}).replace(/[\\u007f-\\uffff]/g, (c) => '\\\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));\nconst expected = 'sha256=' + crypto.createHmac('sha256', secret).update(`${ts}.${canonical}`).digest('hex');\nconst a = Buffer.from(expected, 'utf8');\nconst b = Buffer.from(sig, 'utf8');\n// Length guard: timingSafeEqual throws on unequal lengths; reject cleanly instead.\nif (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n  throw new Error('Invalid FilingWire HMAC signature');\n}\nreturn (body.filings || []).map((f) => ({ json: f }));\n"
+      }
+    },
+    {
+      "name": "Push to Clay Table",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        680,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.CLAY_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json}}"
+      }
+    }
+  ],
+  "connections": {
+    "FilingWire Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify HMAC Signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify HMAC Signature": {
+      "main": [
+        [
+          {
+            "node": "Push to Clay Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
